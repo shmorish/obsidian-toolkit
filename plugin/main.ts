@@ -1,6 +1,7 @@
 import { Plugin } from "obsidian";
 import { registerAutoGit } from "./autogit";
 import { Calendar } from "./calendar";
+import { registerDueLabels } from "./duelabel";
 import { registerHabits } from "./habits";
 import { registerFolderTemplates } from "./templates";
 import { registerWeekly } from "./weekly";
@@ -12,6 +13,7 @@ export default class Toolkit extends Plugin {
     registerFolderTemplates(this);
     registerHabits(this);
     registerWeekly(this);
+    registerDueLabels(this);
     registerAutoGit(this);
   }
 }
