@@ -1,5 +1,5 @@
 import { App, Keymap, MarkdownRenderChild, Plugin, TFile, setIcon } from "obsidian";
-import { MONTHLY_FOLDER, dailySettings, pathOf } from "./calendar";
+import { MONTHLY_FOLDER, dailySettings, nameFormat, pathOf } from "./calendar";
 import { holidays } from "./holidays";
 import { moment } from "./templates";
 
@@ -105,7 +105,7 @@ export function registerHabits(plugin: Plugin) {
     const daily = await dailySettings(app);
 
     // Daily なら、その月の Monthly の習慣をその日の分だけ並べる
-    const date = moment(name, daily.format, true);
+    const date = moment(name, nameFormat(daily), true);
     if (date.isValid() && pathOf(daily, date) === ctx.sourcePath) {
       const monthly = app.vault.getFileByPath(`${MONTHLY_FOLDER}/${date.format("YYYY-MM")}.md`);
       let body = monthly && (await app.vault.read(monthly)).match(HABITS_BLOCK)?.[1];

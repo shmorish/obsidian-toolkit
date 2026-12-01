@@ -1,5 +1,5 @@
 import { MarkdownView, Plugin } from "obsidian";
-import { dailySettings } from "./calendar";
+import { dailySettings, nameFormat } from "./calendar";
 import { moment } from "./templates";
 
 // Tasks は期限の data-task-due（today / past-3d / future-far など）を実際の今日からの差で付ける。
@@ -23,7 +23,7 @@ export function registerDueLabels(plugin: Plugin) {
     const pageDate = (el: HTMLElement) => {
       const view = app.workspace.getLeavesOfType("markdown").map((l) => l.view).find((v) => v.containerEl.contains(el));
       const file = view instanceof MarkdownView ? view.file : null;
-      const date = file ? moment(file.basename, daily.format, true) : null;
+      const date = file ? moment(file.basename, nameFormat(daily), true) : null;
       return date?.isValid() ? date : null;
     };
     const fix = (root: Element) => {

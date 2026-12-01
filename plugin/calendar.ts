@@ -19,13 +19,14 @@ export async function dailySettings(app: App): Promise<Daily> {
 }
 
 export const pathOf = (d: Daily, date: Moment) => normalizePath(`${d.folder}/${date.format(d.format)}.md`);
+// 形式は「YYYY/MM/YYYY-MM-DD」のようにフォルダを含められる。ノート名の部分（最後の「/」の後）の形式
+export const nameFormat = (d: Daily) => d.format.split("/").pop()!;
 
 // 開いているノートが Daily ならその日付。Daily でなければ null
 function dateOf(d: Daily, file: TFile | null): Moment | null {
-  const prefix = d.folder ? normalizePath(d.folder) + "/" : "";
-  if (!file || file.extension !== "md" || !file.path.startsWith(prefix)) return null;
-  const date = moment(file.path.slice(prefix.length, -".md".length), d.format, true);
-  return date.isValid() ? date : null;
+  if (!file || file.extension !== "md") return null;
+  const date = moment(file.basename, nameFormat(d), true);
+  return date.isValid() && pathOf(d, date) === file.path ? date : null;
 }
 
 async function createDaily(app: App, d: Daily, date: Moment): Promise<TFile> {
@@ -33,7 +34,7 @@ async function createDaily(app: App, d: Daily, date: Moment): Promise<TFile> {
   const dir = path.slice(0, path.lastIndexOf("/"));
   if (dir && !app.vault.getAbstractFileByPath(dir)) await app.vault.createFolder(dir);
   const tpl = d.template && app.metadataCache.getFirstLinkpathDest(d.template, "");
-  return app.vault.create(path, tpl ? fill(await app.vault.read(tpl), date.format(d.format), date, d.format) : "");
+  return app.vault.create(path, tpl ? fill(await app.vault.read(tpl), date.format(nameFormat(d)), date, nameFormat(d)) : "");
 }
 
 // Monthly ノートは 02_Monthly/YYYY-MM.md。なければテンプレートを、その月の日付で埋めて作る
