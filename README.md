@@ -7,7 +7,11 @@
 | パス | 中身 |
 |---|---|
 | `plugin/main.ts`, `plugin/manifest.json` | 自作プラグイン `toolkit` |
-| `plugin/calendar.ts` | 左サイドバーの一番上に埋め込む月カレンダー。日付をクリックするとその日の Daily ノートを、年月をクリックするとその月の Monthly ノート（`02_Monthly/YYYY-MM`）を開く（なければ作る） |
+| `plugin/calendar.ts` | 左サイドバーの一番上に埋め込む月カレンダー。日付をクリックするとその日の Daily ノートを、年月をクリックするとその月の Monthly ノート（`02_Monthly/YYYY/YYYY-MM`）を開く（なければ作る）。Daily の置き場所と名前はコアの「デイリーノート」の設定に従い、形式には `YYYY/MM/YYYY-MM-DD` のようにフォルダを含められる |
+| `plugin/habits.ts` | Monthly の ` ```habits ` ブロックを「習慣 × 日付」の表にする。Daily の空の ` ```habits ` ブロックにはその日の分だけを出し、記録は Monthly に書く。` ```weather ` ブロックは Daily のプロパティ `satisfaction`（1〜5）を天気のアイコンで選ぶ |
+| `plugin/weekly.ts` | Monthly の ` ```weekly ` ブロック。その月の金曜の Daily に書いた「## Weekly Review」を週ごとのカードで並べる |
+| `plugin/duelabel.ts` | Daily の中の Tasks の期限のラベル（今日・明日・期限切れ）を、実際の今日ではなくそのページの日付基準にする |
+| `plugin/holidays.ts` | カレンダーと習慣表で祝日を赤くするために、holidays-jp の API から祝日を取る |
 | `plugin/oneonone.ts` | カレンダーの下の「＋ 1on1」ボタン。相手の名前を聞いて、`03_Notes/01_仕事/1on1/` に今日の 1on1 ノートを作って開く（テンプレートは `90_Templates/1on1`） |
 | `plugin/templates.ts` | フォルダごとのテンプレート。指定したフォルダに空のノートを作ると、テンプレートの中身を入れる（対応はファイル内の `FOLDER_TEMPLATES`） |
 | `plugin/autogit.ts` | Vault の自動バックアップ。起動時に pull し、1 分ごとに変更があれば commit → pull → push する。コマンド「git: 今すぐバックアップ」「git: pull」もある |
