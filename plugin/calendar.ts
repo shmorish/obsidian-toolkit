@@ -37,16 +37,18 @@ async function createDaily(app: App, d: Daily, date: Moment): Promise<TFile> {
   return app.vault.create(path, tpl ? fill(await app.vault.read(tpl), date.format(nameFormat(d)), date, nameFormat(d)) : "");
 }
 
-// Monthly ノートは 02_Monthly/YYYY-MM.md。なければテンプレートを、その月の日付で埋めて作る
+// Monthly ノートは 02_Monthly/YYYY/YYYY-MM.md。なければテンプレートを、その月の日付で埋めて作る
 // （空で作るとフォルダのテンプレートが今日の日付で埋めてしまうので、中身つきで作る）
-export const MONTHLY_FOLDER = "02_Monthly";
+const MONTHLY_FOLDER = "02_Monthly";
 const MONTHLY_TEMPLATE = "90_Templates/Monthly";
+export const monthlyPath = (month: Moment) => normalizePath(`${MONTHLY_FOLDER}/${month.format("YYYY")}/${month.format("YYYY-MM")}.md`);
 
 async function openMonthly(app: App, month: Moment, newTab: ReturnType<typeof Keymap.isModEvent>) {
-  const path = normalizePath(`${MONTHLY_FOLDER}/${month.format("YYYY-MM")}.md`);
+  const path = monthlyPath(month);
   let file = app.vault.getAbstractFileByPath(path);
   if (!(file instanceof TFile)) {
-    if (!app.vault.getAbstractFileByPath(MONTHLY_FOLDER)) await app.vault.createFolder(MONTHLY_FOLDER);
+    const dir = path.slice(0, path.lastIndexOf("/"));
+    if (!app.vault.getAbstractFileByPath(dir)) await app.vault.createFolder(dir);
     const tpl = app.metadataCache.getFirstLinkpathDest(MONTHLY_TEMPLATE, "");
     file = await app.vault.create(path, tpl ? fill(await app.vault.read(tpl), month.format("YYYY-MM"), month) : "");
   }
